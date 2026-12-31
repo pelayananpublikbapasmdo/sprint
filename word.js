@@ -16,7 +16,11 @@ const peg=F.pegawai.flatMap((p,i)=>[['Nama',p.nama],['NIP',p.nip],['Pangkat/Gol.
 const ttd=tabel([94,77],[[sel(P('\n\n\n\n\n${ttd_pengirim}',tengah),94),sel([P(`${F.kota}, ${tgl(F.tgl)}\n${F.ttdJab},`),G([...(S.atur.stempel?[await img(S.atur.stempel,90)]:[]),await img('tte.png',190)]),F.ttdNama],77)]]);
 const W=[10,35,30,40,30,26],h=(t,i,o)=>sel(t,W[i],o);
 const hadir=tabel(W,[[h('No.',0,{rowSpan:2}),h('Pelaksana SPD',1,{rowSpan:2}),h('Hari/Tanggal',2,{rowSpan:2}),sel('Pejabat/Petugas yang mengesahkan',96,{columnSpan:3})],[h('Nama',3),h('Jabatan',4),h('Tanda Tangan',5)],...F.pegawai.map((p,i)=>[h(i+1+'.',0),h(p.nama,1),h(`${hari(F.tglTugas)}/\n${tgl(F.tglTugas)}`,2),h(`Nama : ${F.ttdNama}\nNIP : ${F.ttdNip}\n\n`,3),h(F.ttdJab,4),h('',5)])],true);
+<<<<<<< HEAD
 const doc=new D.Document({styles:{default:{document:{run:{font:tp().huruf,size:tp().ukuran*2}}}},sections:[{properties:{page:{size:{width:mm(215),height:mm(330)},margin:{top:mm(tp().atas),right:mm(tp().kanan),bottom:mm(tp().bawah),left:mm(tp().kiri)}}},
+=======
+const doc=new D.Document({styles:{default:{document:{run:{font:'Arial',size:22}}}},sections:[{properties:{page:{size:{width:mm(215),height:mm(330)},margin:{top:mm(14),right:mm(20),bottom:mm(15),left:mm(24)}}},
+>>>>>>> 02e209c9e62944cf8b58aa5afb71bdb4690379bb
 children:[...kop,P('\nSURAT TUGAS\nNomor : '+F.nomor+'\n',tengah),P('KEPALA BALAI PEMASYARAKATAN KELAS I MANADO\n',tengah),tabel(w,atas),P('\nMENUGASKAN :\n',tengah),tabel(w,peg),P(''),tabel(w,untuk().map((x,i)=>baris(i?'':'Untuk',x,i+1+'.'))),P(''),ttd,P('Form Bukti Kehadiran Pelaksanaan Perjalanan Dinas Jabatan',tengah,{pageBreakBefore:true}),hadir,P('')]}]});
 const a=document.createElement('a');a.href=URL.createObjectURL(await D.Packer.toBlob(doc));a.download='SuratTugas-'+F.nomor.replace(/[^\w.-]/g,'_')+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
 }

@@ -76,4 +76,8 @@ render()});
 addEventListener('input',e=>{if(e.target.id==='pfx')A.prefix=e.target.value});
 addEventListener('change',async e=>{const k=e.target.dataset.g;if(!k||!e.target.files[0])return;try{A[k]=await kecilkan(e.target.files[0],k==='kop'?1200:300,k==='kop'?'image/jpeg':'image/png');render()}catch(x){alert(x.message)}});
 if(S){S.atur||={};F=baru()}render();if(S)api('boot').then(d=>{S.atur=d.atur;terima(d.surat);if(hal==='edit')$('#kertas').innerHTML=surat();else if(hal!=='atur')render()}).catch(()=>{});
+<<<<<<< HEAD
 </script><script src="ai-setup.js"></script><script src="fitur.js"></script><script src="docgen.js"></script><script src="studio.js"></script></body></html>
+=======
+</script></body></html>
+>>>>>>> 02e209c9e62944cf8b58aa5afb71bdb4690379bb
