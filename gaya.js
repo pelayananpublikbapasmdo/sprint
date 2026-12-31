@@ -1,0 +1,12 @@
+// Tema sesuai referensi: sidebar teal, panel kaca, kartu.
+document.head.insertAdjacentHTML('beforeend',`<style>body{background:linear-gradient(135deg,#e9eeee,#d5e6ec 55%,#e4e1ee) fixed;color:#1f2d33}.hal.tpl{padding:0 0 10mm!important;font-family:Arial,Helvetica,sans-serif!important}
+.k{background:#ffffffc7;border:1px solid #fff;border-radius:16px;box-shadow:0 6px 20px #0f4c5c14}.p,.utama{background:#0F4C5C;color:#fff;border-color:#0F4C5C}.judul{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}.judul h1{margin:0;font-size:28px}.judul small{color:#6b7c84}
+.kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.kartu .k{margin:0;cursor:pointer;text-align:left;display:flex;gap:10px}.kartu i{width:40px;height:40px;border-radius:10px 10px 18px 10px;flex:none}
+@media screen and (min-width:701px){nav{inset:14px auto 14px 14px;width:128px;padding:18px 8px;border-radius:24px;background:linear-gradient(#12586A,#0F2F3A);gap:10px}nav b{display:none}nav button{flex-direction:column;gap:5px;background:none;color:#cfe3e8;font-size:12px;text-align:center;justify-content:center}nav button svg{width:34px;height:34px;padding:7px;border-radius:10px;background:#ffffff14}nav .on{background:none;color:#fff!important;font-weight:700}nav .on svg{background:#fff;color:#0F4C5C}main{margin-left:156px}}</style>`);
+const renderTema=render;
+render=function(){renderTema();if(!S)return;const m=$('main'),top=m.querySelector('.top'),on=$('nav .on'),nama=hal==='dash'?'Dashboard':on?on.textContent:'';
+top.insertAdjacentHTML('afterbegin','<b style="display:flex;gap:8px;align-items:center"><img src="logo.png" style="width:34px">SPRINT</b>');
+m.querySelector('h2')?.remove();
+top.insertAdjacentHTML('afterend',`<div class="judul no"><div><small>SPRINT / ${E(nama)}</small><h1>${E(nama)}</h1></div><button class="utama" data-a="nav" data-i="edit">+ Buat Surat</button></div>`);
+if(hal==='dash')m.insertAdjacentHTML('beforeend',`<h3>Semua Surat</h3><div class="kartu">${[...S.surat].reverse().slice(0,12).map((x,i)=>`<button class="k" data-a="edit" data-i="${x.id}"><i style="background:linear-gradient(135deg,${['#ff8a75,#d9534f','#ffc46b,#e08a1e','#6ec6ff,#2763c9','#3ee0bf,#149a80'][i%4]})"></i><span><b>${E(x.pegawai.map(p=>p.nama).join(', '))}</b><br><small>Surat Tugas · ${tgl(x.tglTugas)}</small></span></button>`).join('')||'<p>Belum ada surat.</p>'}</div>`)};
+render();

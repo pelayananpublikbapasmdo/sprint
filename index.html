@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPRINT Bapas Manado</title>
-<style>
+<link rel="preconnect" href="https://script.google.com"><style>
 *{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:#F4F6FB;color:#0F1B3D}
 nav{position:fixed;inset:0 auto 0 0;width:200px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:6px}
 main{margin-left:200px;padding:20px}button,input,textarea,select{font:inherit;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px}
@@ -49,7 +49,7 @@ return `<div class="hal">${S.atur.kop?`<img src="${E(S.atur.kop)}" style="width:
 <table>${baris('Menimbang',E(F.timbang))}${baris('Dasar',ol(F.dasar.split('\n').filter(x=>x.trim()).map(E)))}</table><p class="c">MENUGASKAN :</p>
 <table>${baris('Kepada',n>1?ol(F.pegawai.map(peg)):peg(F.pegawai[0]))}${baris('Untuk',ol(untuk().map(E)))}</table>
 <table style="margin-top:6mm"><tr><td style="width:55%;padding-top:22mm;padding-left:40mm">\${ttd_pengirim}</td><td>${E(F.kota)}, ${tgl(F.tgl)}<br>${E(F.ttdJab)},<br>${S.atur.stempel?`<img src="${E(S.atur.stempel)}" style="width:28mm;position:absolute;margin-left:-20mm">`:''}<img src="tte.png" style="width:56mm;margin:4mm 0"><br>${E(F.ttdNama)}</td></tr></table></div>
-<div class="hal"><p class="c">Form Bukti Kehadiran Pelaksanaan Perjalanan Dinas Jabatan</p><table class="f"><tr><th rowspan="2">No.</th><th rowspan="2">Pelaksana SPD</th><th rowspan="2">Hari/Tanggal</th><th colspan="3">Pejabat/Petugas yang mengesahkan</th></tr><tr><th>Nama</th><th>Jabatan</th><th>Tanda Tangan</th></tr>${F.pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${E(p.nama)}</td><td>${hari(F.tglTugas)}/<br>${tgl(F.tglTugas)}</td><td>Nama : ${E(F.ttdNama)}<br>NIP : ${E(F.ttdNip)}</td><td>${E(F.ttdJab)}</td><td></td></tr>`).join('')}</table></div>`}
+<div class="hal"><p class="c" style="margin-top:9mm"><b>Form Bukti Kehadiran Pelaksanaan Perjalanan Dinas Jabatan</b></p><table class="h2t"><colgroup><col style="width:11.7mm"><col style="width:46.4mm"><col style="width:36.8mm"><col></colgroup><tr><th>No.</th><th>Pelaksana SPD</th><th>Hari/Tanggal</th><th>Pejabat/Petugas yang<br>mengesahkan<br>Nama<br>Jabatan<br>Tanda Tangan</th></tr>${Array.from({length:Math.max(5,F.pegawai.length)},(_,i)=>{const p=F.pegawai[i];return `<tr><td>${i+1}</td><td>${p?E(p.nama):''}</td><td>${p?hari(F.tglTugas)+'/<br>'+tgl(F.tglTugas):''}</td><td>Nama :<br>NIP :</td></tr>`}).join('')}</table></div>`}
 function riwayat(){return S.surat.filter(x=>(x.nomor+x.perihal+x.pegawai.map(p=>p.nama)).toLowerCase().includes(cari)).reverse().map(x=>`<tr><td><b>${E(x.nomor)}</b><br>${E(x.pegawai.map(p=>p.nama).join(', '))}<br>${tgl(x.tgl)}</td><td><button data-a="edit" data-i="${x.id}">Edit</button> <button data-a="salin" data-i="${x.id}">Duplikasi</button> ${S.peran==='admin'?`<button class="x" data-a="hapus" data-i="${x.id}">Hapus</button>`:''}</td></tr>`).join('')||'<tr><td>Belum ada surat.</td></tr>'}
 function render(){const a=$('#app');if(!S){a.innerHTML=`<form id="login" class="k"><h2>SPRINT</h2><select id="peran"><option value="operator">Operator</option><option value="admin">Admin</option></select><input id="sandi" type="password" placeholder="Kata sandi" required><button class="p">Masuk</button></form>`;return}
 a.innerHTML=`<nav><b>SPRINT</b>${[['dash','Dashboard'],['edit','Surat Tugas'],['list','Riwayat'],...(S.peran==='admin'?[['atur','Pengaturan']]:[]),['keluar','Keluar']].map(([k,l])=>`<button data-a="nav" data-i="${k}" class="${k===hal?'on':''}">${l}</button>`).join('')}</nav><main>${
@@ -60,7 +60,7 @@ const terima=d=>{S.surat=d;simpanSesi()};
 addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Memeriksa...';
 try{S=await api('login',{peran:$('#peran').value,sandi:$('#sandi').value});simpanSesi();F=baru();render()}catch(x){alert(x.message);b.disabled=false;b.textContent='Masuk'}});
 addEventListener('input',e=>{const t=e.target;if(t.id==='cari'){cari=t.value.toLowerCase();$('.r').innerHTML=riwayat();return}
-if(!t.dataset.k)return;const k=t.dataset.k.split('.'),z=k.pop();k.reduce((o,i)=>o[i],F)[z]=t.value;$('#kertas').innerHTML=surat()});
+if(!t.dataset.k)return;const k=t.dataset.k.split('.'),z=k.pop();k.reduce((o,i)=>o[i],F)[z]=t.value;cancelAnimationFrame(window.raf);window.raf=requestAnimationFrame(()=>{const k=$('#kertas');if(k)k.innerHTML=surat()})});
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i}=b.dataset;
 if(a==='nav'){if(i==='keluar'){S=null;sessionStorage.clear();hal='dash'}else{hal=i;if(i==='atur')A={...S.atur}}}
 if(a==='tambah')F.pegawai.push(orang());if(a==='buang')F.pegawai.splice(i,1);
@@ -76,4 +76,4 @@ render()});
 addEventListener('input',e=>{if(e.target.id==='pfx')A.prefix=e.target.value});
 addEventListener('change',async e=>{const k=e.target.dataset.g;if(!k||!e.target.files[0])return;try{A[k]=await kecilkan(e.target.files[0],k==='kop'?1200:300,k==='kop'?'image/jpeg':'image/png');render()}catch(x){alert(x.message)}});
 if(S){S.atur||={};F=baru()}render();if(S)api('boot').then(d=>{S.atur=d.atur;terima(d.surat);if(hal==='edit')$('#kertas').innerHTML=surat();else if(hal!=='atur')render()}).catch(()=>{});
-</script><script src="ai-setup.js"></script><script src="fitur.js"></script><script src="docgen.js"></script><script src="studio.js"></script></body></html>
+</script><script src="ai-setup.js"></script><script src="fitur.js"></script><script src="docgen.js"></script><script src="studio.js"></script><script src="tema.js"></script><script src="templat.js"></script><script src="gaya.js"></script></body></html>
