@@ -1,0 +1,79 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPRINT Bapas Manado</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:#F4F6FB;color:#0F1B3D}
+nav{position:fixed;inset:0 auto 0 0;width:200px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:6px}
+main{margin-left:200px;padding:20px}button,input,textarea,select{font:inherit;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px}
+input,textarea,select{width:100%;margin:3px 0 8px}button{cursor:pointer;background:#fff;color:inherit}.p{background:#2F6BFF;color:#fff}.x{color:#EF4444}
+nav button{border:0;text-align:left}nav .on{background:#EAF0FF;color:#2F6BFF;font-weight:600}
+.k{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+.g{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px}.s{display:flex;gap:12px;flex-wrap:wrap}.s .k{flex:1}.s b{font-size:28px;display:block}
+table.r{width:100%;border-collapse:collapse}.r td{padding:8px;border-top:1px solid #E2E8F0}
+#kertas{overflow:auto}.hal{width:215mm;min-height:330mm;background:#fff;color:#000;padding:14mm 20mm 15mm 24mm;margin-bottom:12px;font:11pt/1.2 Arial,Helvetica,sans-serif}
+.kop{display:flex;align-items:center;border-bottom:3px solid #000;text-align:center}.kop img{width:27mm}.kop div{flex:1}
+.hal table{width:100%;border-collapse:collapse}.hal td{vertical-align:top;text-align:justify;padding:0 2px}.c{text-align:center}
+.f td,.f th{border:1px solid #000;padding:4px!important;text-align:left!important}.f td{height:24mm}
+#login{max-width:340px;margin:12vh auto}
+@media(max-width:1000px){.g{grid-template-columns:1fr}.hal{zoom:.6}}
+@media(max-width:700px){nav{inset:auto 0 0 0;width:auto;flex-direction:row;z-index:2;padding:6px}nav b{display:none}main{margin:0;padding:12px 12px 70px}.hal{zoom:.42}}
+@page{size:215mm 330mm;margin:0}
+@media print{nav,.no{display:none!important}body{background:#fff}main{margin:0;padding:0}.g{display:block}#kertas{overflow:visible}.hal{zoom:1;margin:0;break-after:page}.hal:last-child{break-after:auto}}
+</style><body><div id="app"></div><script src="config.js"></script><script src="word.js"></script><script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=JSON.parse(sessionStorage.sprint||'null'),hal='dash',F,cari='';
+const simpanSesi=()=>sessionStorage.sprint=JSON.stringify(S);
+const api=async(action,payload)=>{const r=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload,token:S&&S.token})})).json();
+if(!r.ok){if(r.error==='SESI'){S=null;sessionStorage.clear();render();throw Error('Sesi habis, masuk lagi.')}throw Error(r.error)}return r.data};
+const iso=()=>new Date().toLocaleDateString('sv');
+const tgl=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'...';
+const hari=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long'}):'...';
+const nomorBaru=()=>(S.atur.prefix||'WP.25.PAS.2.PK.07.01-')+(1+Math.max(0,...S.surat.map(x=>+(x.nomor.match(/\d+$/)||[0])[0])));
+const orang=()=>({nama:'',nip:'',pangkat:'',jabatan:''});
+const baru=()=>({id:crypto.randomUUID(),nomor:nomorBaru(),timbang:'Bahwa untuk terselenggaranya tugas pokok dan fungsi Balai Pemasyarakatan Kelas I Manado dan terpenuhinya syarat administrasi maka perlu dikeluarkan surat tugas.',
+dasar:'Undang-Undang Republik Indonesia Nomor 22 Tahun 2022 tentang Pemasyarakatan.',pegawai:[orang()],perihal:'',tempat:'',tglTugas:iso(),waktu:'',kota:'Manado',tgl:iso(),ttdJab:'Kepala',ttdNama:'',ttdNip:''});
+const inp=(l,k,t='text')=>`<label>${l}<input type="${t}" data-k="${k}" value="${E(k.split('.').reduce((o,i)=>o[i],F))}"></label>`;
+const area=(l,k)=>`<label>${l}<textarea rows="3" data-k="${k}">${E(F[k])}</textarea></label>`;
+function form(){return `${inp('Nomor Surat','nomor')}${area('Menimbang','timbang')}${area('Dasar (satu poin per baris)','dasar')}
+${F.pegawai.map((p,i)=>`<div class="k"><b>Pegawai ${i+1}</b> ${F.pegawai.length>1?`<button class="x" data-a="buang" data-i="${i}">Hapus</button>`:''}${inp('Nama',`pegawai.${i}.nama`)}${inp('NIP (18 digit)',`pegawai.${i}.nip`)}${inp('Pangkat/Gol.',`pegawai.${i}.pangkat`)}${inp('Jabatan',`pegawai.${i}.jabatan`)}</div>`).join('')}
+<button data-a="tambah">+ Tambah Pegawai</button>${area('Maksud Tugas','perihal')}${inp('Tempat/Tujuan','tempat')}${inp('Tanggal Pelaksanaan','tglTugas','date')}${inp('Waktu (opsional)','waktu')}
+${inp('Dikeluarkan di','kota')}${inp('Tanggal Surat','tgl','date')}<label>Jabatan Penanda Tangan<select data-k="ttdJab">${['Kepala','Plt. Kepala','Plh. Kepala'].map(o=>`<option ${o===F.ttdJab?'selected':''}>${o}</option>`).join('')}</select></label>${inp('Nama Pejabat','ttdNama')}${inp('NIP Pejabat','ttdNip')}
+<button class="p" data-a="simpan">Simpan</button> <button data-a="cetak">Cetak / PDF</button> <button data-a="word">Unduh Word</button>`}
+let A={};
+const untuk=()=>[`${F.perihal.replace(/\.$/,'')}${F.tempat?' di '+F.tempat:''}. Pada Hari ${hari(F.tglTugas)} Tanggal ${tgl(F.tglTugas)}${F.waktu?' Pukul '+F.waktu:''}`,'Melaksanakan surat perintah ini dengan penuh rasa tanggung jawab. Setelah selesai melaksanakan Perintah, segera melaporkan hasil pelaksanaannya kepada Kepala Bapas Kelas I Manado.'];
+const atur=()=>`<div class="k"><h3>Pengaturan</h3><label>Awalan nomor surat<input id="pfx" maxlength="60" value="${E(A.prefix||'WP.25.PAS.2.PK.07.01-')}"></label>${[['kop','Kop surat (gambar lebar penuh)'],['stempel','Stempel (PNG transparan)']].map(([k,l])=>`<p><label>${l}<input type="file" accept="image/png,image/jpeg" data-g="${k}"></label>${A[k]?`<img src="${E(A[k])}" style="max-width:100%;max-height:120px"> <button class="x" data-a="hapusGbr" data-i="${k}">Hapus gambar</button>`:''}</p>`).join('')}<button class="p" data-a="simpanAtur">Simpan Pengaturan</button></div>`;
+const kecilkan=async(file,lebar,jenis)=>{const m=await createImageBitmap(file);for(let w=Math.min(lebar,m.width);w>60;w*=.8){const c=document.createElement('canvas');c.width=w;c.height=w*m.height/m.width;const g=c.getContext('2d');if(jenis==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(m,0,0,c.width,c.height);const u=c.toDataURL(jenis,.85);if(u.length<49000)return u}throw Error('Gambar terlalu besar.')};
+function surat(){const n=F.pegawai.length,baris=(a,b)=>`<tr><td style="width:30mm">${a}</td><td style="width:5mm">:</td><td>${b}</td></tr>`,
+ol=a=>`<table>${a.map((x,i)=>`<tr><td style="width:7mm">${i+1}.</td><td>${x}</td></tr>`).join('')}</table>`,
+peg=p=>`<table>${[['Nama',p.nama],['NIP',p.nip],['Pangkat/Gol.',p.pangkat],['J a b a t a n',p.jabatan]].map(([a,b])=>`<tr><td style="width:28mm">${a}</td><td>: ${E(b)}</td></tr>`).join('')}</table><br>`;
+return `<div class="hal">${S.atur.kop?`<img src="${E(S.atur.kop)}" style="width:100%">`:`<div class="kop"><img src="logo.png"><div>KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA<br>DIREKTORAT JENDERAL PEMASYARAKATAN<br>KANTOR WILAYAH SULAWESI UTARA<br><b style="font-size:12pt">BALAI PEMASYARAKATAN KELAS I MANADO</b><br><small>Jalan Pomorow Nomor 106 Kota Manado, Sulawesi Utara<br>Laman : bapasmanado.kemenkumham.go.id, Pos-el : bps.manado@kemenkumham.go.id</small></div></div>`}
+<p class="c">SURAT TUGAS<br>Nomor : ${E(F.nomor)}</p><p class="c">KEPALA BALAI PEMASYARAKATAN KELAS I MANADO</p>
+<table>${baris('Menimbang',E(F.timbang))}${baris('Dasar',ol(F.dasar.split('\n').filter(x=>x.trim()).map(E)))}</table><p class="c">MENUGASKAN :</p>
+<table>${baris('Kepada',n>1?ol(F.pegawai.map(peg)):peg(F.pegawai[0]))}${baris('Untuk',ol(untuk().map(E)))}</table>
+<table style="margin-top:6mm"><tr><td style="width:55%;padding-top:22mm;padding-left:40mm">\${ttd_pengirim}</td><td>${E(F.kota)}, ${tgl(F.tgl)}<br>${E(F.ttdJab)},<br>${S.atur.stempel?`<img src="${E(S.atur.stempel)}" style="width:28mm;position:absolute;margin-left:-20mm">`:''}<img src="tte.png" style="width:56mm;margin:4mm 0"><br>${E(F.ttdNama)}</td></tr></table></div>
+<div class="hal"><p class="c">Form Bukti Kehadiran Pelaksanaan Perjalanan Dinas Jabatan</p><table class="f"><tr><th rowspan="2">No.</th><th rowspan="2">Pelaksana SPD</th><th rowspan="2">Hari/Tanggal</th><th colspan="3">Pejabat/Petugas yang mengesahkan</th></tr><tr><th>Nama</th><th>Jabatan</th><th>Tanda Tangan</th></tr>${F.pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${E(p.nama)}</td><td>${hari(F.tglTugas)}/<br>${tgl(F.tglTugas)}</td><td>Nama : ${E(F.ttdNama)}<br>NIP : ${E(F.ttdNip)}</td><td>${E(F.ttdJab)}</td><td></td></tr>`).join('')}</table></div>`}
+function riwayat(){return S.surat.filter(x=>(x.nomor+x.perihal+x.pegawai.map(p=>p.nama)).toLowerCase().includes(cari)).reverse().map(x=>`<tr><td><b>${E(x.nomor)}</b><br>${E(x.pegawai.map(p=>p.nama).join(', '))}<br>${tgl(x.tgl)}</td><td><button data-a="edit" data-i="${x.id}">Edit</button> <button data-a="salin" data-i="${x.id}">Duplikasi</button> ${S.peran==='admin'?`<button class="x" data-a="hapus" data-i="${x.id}">Hapus</button>`:''}</td></tr>`).join('')||'<tr><td>Belum ada surat.</td></tr>'}
+function render(){const a=$('#app');if(!S){a.innerHTML=`<form id="login" class="k"><h2>SPRINT</h2><select id="peran"><option value="operator">Operator</option><option value="admin">Admin</option></select><input id="sandi" type="password" placeholder="Kata sandi" required><button class="p">Masuk</button></form>`;return}
+a.innerHTML=`<nav><b>SPRINT</b>${[['dash','Dashboard'],['edit','Surat Tugas'],['list','Riwayat'],...(S.peran==='admin'?[['atur','Pengaturan']]:[]),['keluar','Keluar']].map(([k,l])=>`<button data-a="nav" data-i="${k}" class="${k===hal?'on':''}">${l}</button>`).join('')}</nav><main>${
+hal==='edit'?`<div class="g"><div class="k no">${form()}</div><div id="kertas">${surat()}</div></div>`:
+hal==='atur'?atur():hal==='list'?`<div class="k"><input id="cari" placeholder="Cari nomor, nama, perihal" value="${E(cari)}"><table class="r">${riwayat()}</table></div>`:
+`<h2>Selamat datang, ${S.peran==='admin'?'Admin':'Operator'}</h2><div class="s">${[['Surat bulan ini',S.surat.filter(x=>x.tgl.startsWith(iso().slice(0,7))).length],['Total surat',S.surat.length],['Pegawai ditugaskan',new Set(S.surat.flatMap(x=>x.pegawai.map(p=>p.nip))).size]].map(([l,v])=>`<div class="k">${l}<b>${v}</b></div>`).join('')}</div>`}</main>`}
+const terima=d=>{S.surat=d;simpanSesi()};
+addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Memeriksa...';
+try{S=await api('login',{peran:$('#peran').value,sandi:$('#sandi').value});simpanSesi();F=baru();render()}catch(x){alert(x.message);b.disabled=false;b.textContent='Masuk'}});
+addEventListener('input',e=>{const t=e.target;if(t.id==='cari'){cari=t.value.toLowerCase();$('.r').innerHTML=riwayat();return}
+if(!t.dataset.k)return;const k=t.dataset.k.split('.'),z=k.pop();k.reduce((o,i)=>o[i],F)[z]=t.value;$('#kertas').innerHTML=surat()});
+addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i}=b.dataset;
+if(a==='nav'){if(i==='keluar'){S=null;sessionStorage.clear();hal='dash'}else{hal=i;if(i==='atur')A={...S.atur}}}
+if(a==='tambah')F.pegawai.push(orang());if(a==='buang')F.pegawai.splice(i,1);
+if(a==='edit'||a==='salin'){F=structuredClone(S.surat.find(x=>x.id===i));if(a==='salin'){F.id=crypto.randomUUID();F.nomor=nomorBaru()}hal='edit'}
+if(a==='cetak')return print();
+if(a==='word'){b.disabled=true;try{await unduhWord()}catch(x){alert(x.message)}b.disabled=false;return}
+if(a==='hapusGbr')A[i]='';
+if(a==='simpanAtur'){b.disabled=true;try{S.atur=await api('simpanAtur',A);simpanSesi();alert('Pengaturan tersimpan.')}catch(x){alert(x.message);b.disabled=false;return}}
+if(a==='simpan'){const salah=!F.nomor||!F.perihal||!F.tempat||!F.ttdNama||!F.ttdNip||F.pegawai.some(p=>!p.nama)?'Lengkapi nomor, pegawai, maksud, tempat, dan pejabat.':F.pegawai.some(p=>!/^\d{18}$/.test(p.nip))?'NIP pegawai harus 18 digit.':F.tgl>F.tglTugas?'Tanggal surat tidak boleh setelah tanggal pelaksanaan.':'';
+if(salah)return alert(salah);b.disabled=true;b.textContent='Menyimpan...';try{terima(await api('simpan',{surat:F}));b.textContent='Tersimpan'}catch(x){alert(x.message);b.textContent='Simpan'}b.disabled=false;return}
+if(a==='hapus'){if(b.textContent!=='Yakin?'){b.textContent='Yakin?';return}const lama=S.surat;S.surat=lama.filter(x=>x.id!==i);render();try{terima(await api('hapus',{id:i}))}catch(x){S&&(S.surat=lama);alert(x.message)}}
+render()});
+addEventListener('input',e=>{if(e.target.id==='pfx')A.prefix=e.target.value});
+addEventListener('change',async e=>{const k=e.target.dataset.g;if(!k||!e.target.files[0])return;try{A[k]=await kecilkan(e.target.files[0],k==='kop'?1200:300,k==='kop'?'image/jpeg':'image/png');render()}catch(x){alert(x.message)}});
+if(S){S.atur||={};F=baru()}render();if(S)api('boot').then(d=>{S.atur=d.atur;terima(d.surat);if(hal==='edit')$('#kertas').innerHTML=surat();else if(hal!=='atur')render()}).catch(()=>{});
+</script><script src="ai-setup.js"></script><script src="fitur.js"></script><script src="docgen.js"></script><script src="studio.js"></script></body></html>
